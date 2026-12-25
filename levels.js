@@ -54,7 +54,8 @@
   // The same wobble is applied to both wires, so the comparison is fair.
   const WOBBLE = [0.1, -0.35, 0.8, 0.25, -0.95, 0.45, 1, -0.6];
   const FILL = [0.3, -0.2, 0.1, -0.4, 0.35, -0.15, 0.2, -0.1];
-  const SIZE = [0.012, 0.045, 0.085, 0.14];
+  const LITTLE = 0.045; // still inside the band of its level, out of ten
+  const TOO_MUCH = 0.14;
 
   /** What the machine reads on a wire meant to carry `level` out of `top`. */
   function readings(level, top, size) {
@@ -94,7 +95,6 @@
         squares[i].set(digit, false);
         squares[i].g.classList.toggle('wrong', digit !== level);
       });
-      return read.filter((digit) => digit !== level).length;
     };
     return { svg, draw };
   }
@@ -102,47 +102,13 @@
   function drawWobble() {
     const ten = graph(6, 9, 'Dieci livelli: questo è un 6');
     const two = graph(1, 1, 'Due livelli: questo è un 1');
-    const errors = { ten: 0, two: 0 };
     return {
       figure: [ten.svg, two.svg],
-      errors,
-      steps: SIZE.length,
       set(n) {
-        const size = SIZE[Math.min(n, SIZE.length - 1)];
-        errors.ten = ten.draw(size);
-        errors.two = two.draw(size);
+        [ten, two].forEach((graph) => graph.draw(n ? TOO_MUCH : LITTLE));
       },
     };
   }
 
-  /** Every sum a box has to know: four with 0 and 1, a hundred with 0 to 9. */
-  function drawSums() {
-    const table = (size, digits, text, name) => {
-      const side = size * (digits + 1);
-      // The small table keeps its squares readable but does not fill the space.
-      const frame = Math.max(side, 330);
-      const [left, top] = [(frame - side) / 2, (frame - side) / 2];
-      const svg = el('svg', { viewBox: `-2 -2 ${frame + 4} ${frame + 4}`, class: 'circuit', role: 'img', 'aria-label': name });
-      const g = el('g', { class: 'sums' }, svg);
-      for (let a = -1; a < digits; a++) {
-        for (let b = -1; b < digits; b++) {
-          const x = left + (b + 1) * size;
-          const y = top + (a + 1) * size;
-          const head = a < 0 || b < 0;
-          if (!head) el('rect', { x, y, width: size, height: size }, g);
-          const content = a < 0 && b < 0 ? '+' : a < 0 ? b : b < 0 ? a : text(a + b);
-          const t = el('text', { x: x + size / 2, y: y + size / 2 + 1, class: head ? 'head' : '' }, g);
-          t.style.fontSize = `${size * (head ? 0.5 : 0.44)}px`;
-          t.textContent = content;
-        }
-      }
-      return svg;
-    };
-    return [
-      table(64, 2, (n) => n.toString(2), 'Le quattro somme con 0 e 1'),
-      table(39, 10, String, 'Le cento somme con i numeri da 0 a 9'),
-    ];
-  }
-
-  window.Levels = { drawDimmer, drawTenBulbs, drawWobble, drawSums };
+  window.Levels = { drawDimmer, drawTenBulbs, drawWobble };
 })();

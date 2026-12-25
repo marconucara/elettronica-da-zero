@@ -136,6 +136,8 @@ h1:focus { outline: none; }
 .page:not([data-layout='hand'], [data-layout='wire']) .number { font-size: clamp(3.5rem, 1rem + 6.5vw, 7.5rem); }
 .note { margin: 0 0 0.8em; max-width: 30em; font-weight: 550; text-wrap: pretty; }
 .page[data-layout='sheet'] .note { max-width: 46em; }
+/* Room for the longer note, so the graphs keep their size when it changes. */
+.page[data-layout='bench'] .note { min-height: 4.35em; }
 .page[data-layout='sheet'] .count { margin-top: 0.5rem; }
 /* Notebook squares */
 .line + .line { margin-top: 0.8rem; }
@@ -293,9 +295,6 @@ button.cell:focus-visible { position: relative; z-index: 1; outline-offset: 0; }
 .square.wrong rect { fill: var(--sweater); }
 .square.wrong text { fill: var(--paper); }
 .circuit[role='img'] .square { cursor: default; }
-.sums rect { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
-.sums text { font-family: var(--hand); font-weight: 700; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
-.sums .head { opacity: 0.6; }
 .machine .body { fill: var(--sweater); stroke: var(--ink); stroke-width: 6; }
 .machine .plate { fill: var(--paper); stroke: var(--ink); stroke-width: 5; }
 .machine .plus-sign { fill: none; stroke: var(--ink); stroke-width: 22; stroke-linecap: round; }

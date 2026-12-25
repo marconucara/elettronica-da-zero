@@ -32,7 +32,7 @@ CHAPTERS.push((app) => {
       plain: true,
       text: [
         'Ecco i dieci livelli in fila. Tra il 6 e il 7 cambia pochissimo.',
-        'La lampadina però è solo un modo per vederlo. Il problema vero non sono i nostri occhi: è costruire un circuito che capisca da solo quale numero c\'è nel filo, e che poi ci faccia le somme.',
+        'La lampadina però è solo un modo per vederlo. Il problema vero non sono i nostri occhi: è costruire un circuito che legga il numero da solo, senza confondere un 6 con un 7.',
       ],
       start: () => show(0),
       done: () => true,
@@ -44,32 +44,15 @@ CHAPTERS.push((app) => {
       figure: wobble.figure,
       plain: true,
       text: [
-        'Nei fili veri la corrente non sta mai ferma. Con dieci livelli basta poco per finire in quello accanto. Con due soli c\'è tanto spazio in mezzo.',
+        'Nei fili veri la corrente non sta mai ferma. Nei quadretti c\'è il numero che il circuito legge, 8 volte di fila.',
       ],
       start: () => show(0),
-      note() {
-        const { ten, two } = wobble.errors;
-        if (!ten && !two) return 'Sotto c\'è quello che legge il circuito, 8 volte di fila. Per ora è tutto giusto.';
-        return `Con dieci livelli il circuito legge un numero sbagliato ${ten} volte su 8. Con due livelli mai.`;
-      },
-      actions: (n) => [
-        { label: 'Falla ballare di più', main: true, off: n === wobble.steps - 1, run: () => show(n + 1) },
-        { label: 'Di meno', off: n === 0, run: () => show(n - 1) },
-      ],
-      done: (n) => n >= 2,
-    },
-    {
-      id: 'cento-somme',
-      title: 'E poi c\'è da fare le somme',
-      layout: 'machine',
-      figure: Levels.drawSums(),
-      plain: true,
-      text: [
-        'Con 0 e 1 la scatola deve conoscere quattro somme, e le hai provate tutte. Con i numeri da 0 a 9 sono cento.',
-        'Si potrebbe fare, ma servirebbe un circuito molto più complicato, che in più confonde un 6 con un 7.',
-      ],
-      start: () => show(0),
-      done: () => true,
+      note: (n) =>
+        n
+          ? 'Balla troppo: con dieci livelli il 6 diventa un 5 o un 7. Con due soli c\'è tanto spazio in mezzo, e l\'1 resta un 1.'
+          : 'Balla poco: il 6 resta un 6, e l\'1 resta un 1.',
+      actions: (n) => [{ label: n ? 'Falla ballare di meno' : 'Falla ballare di più', main: true, run: () => show(n ? 0 : 1) }],
+      done: (n, tried) => tried.size === 2,
     },
   ];
 
@@ -89,7 +72,8 @@ CHAPTERS.push((app) => {
       press: true,
       weights: POWERS,
       text: [
-        'Servono più fili, è vero. Però ogni filo è facile da leggere, e le somme si fanno con poche scatole tutte uguali. Per questo calcolatrici, telefoni e computer contano come hai fatto tu con le dita.',
+        'Un filo solo è più semplice da disegnare, ma difficile da costruire: basta che la corrente balli e un 6 diventa un 7.',
+        'Con 0 e 1 servono più fili, però ognuno è facile da leggere. Per questo calcolatrici, telefoni e computer contano come hai fatto tu con le dita.',
       ],
       start: () => show(31),
     },

@@ -24,6 +24,7 @@
   --skin: #ffb79c;
   --nail: #ffdccd;
   --sweater: #e5483f;
+  --copper: #c3d0ee;
   --square: 28px;
   --bar: 76px;
   --cell: 84px;
@@ -64,20 +65,30 @@ body {
   min-height: 0;
   overflow: hidden auto;
 }
-.page[data-hands='1'] { grid-template-areas: 'words words right' 'count count right'; }
-.page[data-hands='2'] { grid-template-areas: 'words left right' 'count left right'; }
-.page[data-hands='0'] {
+.page[data-layout='hand'] { grid-template-areas: 'words words right' 'count count right'; }
+.page[data-layout='hands'] { grid-template-areas: 'words left right' 'count left right'; }
+.page[data-layout='sheet'] {
   grid-template-rows: auto auto minmax(0, 1fr);
   grid-template-areas: 'words words words' 'sheet sheet sheet' 'count count count';
 }
-.page[data-hands='1'] .slot-left,
-.page[data-hands='0'] .slot,
-.page:not([data-hands='0']) .sheet { display: none; }
+.page[data-layout='machine'] { grid-template-areas: 'words words words' 'figure figure figure'; }
+.page[data-layout='wire'] { grid-template-areas: 'words words figure' 'count count figure'; }
+.page[data-layout='wires'] {
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  grid-template-areas: 'words words right' 'count figure right';
+}
+/* Each layout shows only the parts it has a place for. */
+.page:not([data-layout='sheet']) .sheet,
+.page:not([data-layout='machine'], [data-layout='wire'], [data-layout='wires']) .slot-figure,
+.page:not([data-layout='hands']) .slot-left,
+.page:not([data-layout='hand'], [data-layout='hands'], [data-layout='wires']) .slot-right,
+.page[data-layout='machine'] .count { display: none; }
 .sheet { grid-area: sheet; }
 .words { grid-area: words; }
 .count { grid-area: count; }
 .slot-left { grid-area: left; }
 .slot-right { grid-area: right; }
+.slot-figure { grid-area: figure; padding-bottom: var(--square); }
 
 .slot {
   min-height: 0;
@@ -97,7 +108,7 @@ h1 {
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
-.page[data-hands='2'] h1 { font-size: clamp(1.75rem, 1.1rem + 1.45vw, 2.75rem); }
+.page[data-layout='hands'] h1 { font-size: clamp(1.75rem, 1.1rem + 1.45vw, 2.75rem); }
 h1:focus { outline: none; }
 .text { max-width: 34em; }
 .text p { margin: 0 0 0.65em; text-wrap: pretty; }
@@ -110,10 +121,10 @@ h1:focus { outline: none; }
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.page:not([data-hands='1']) .number { font-size: clamp(3.5rem, 1rem + 6.5vw, 7.5rem); }
+.page:not([data-layout='hand'], [data-layout='wire']) .number { font-size: clamp(3.5rem, 1rem + 6.5vw, 7.5rem); }
 .note { margin: 0 0 0.8em; max-width: 30em; font-weight: 550; text-wrap: pretty; }
-.page[data-hands='0'] .note { max-width: 46em; }
-.page[data-hands='0'] .count { margin-top: 0.5rem; }
+.page[data-layout='sheet'] .note { max-width: 46em; }
+.page[data-layout='sheet'] .count { margin-top: 0.5rem; }
 /* Notebook squares */
 .line + .line { margin-top: 0.8rem; }
 .line p { margin: 0 0 0.25rem; font-weight: 650; }
@@ -183,7 +194,9 @@ button.cell:focus-visible { position: relative; z-index: 1; outline-offset: 0; }
 .bar .button.ready { background: var(--marker); border-color: var(--marker); }
 .bar .button:disabled { visibility: hidden; }
 .bar :focus-visible, .bar .button:focus-visible { outline-color: var(--paper); }
-.steps { display: flex; justify-content: center; flex: 0 1 auto; min-width: 0; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.place { min-width: 0; text-align: center; }
+.chapter { margin: 0 0 0.3rem; color: var(--paper); font-size: 0.85rem; font-weight: 600; line-height: 1.1; }
+.steps { display: flex; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .steps button {
   display: block;
   width: 24px;
@@ -195,6 +208,56 @@ button.cell:focus-visible { position: relative; z-index: 1; outline-offset: 0; }
 }
 .steps button.past { background: var(--paper); }
 .steps button[aria-current] { background: var(--marker); border-color: var(--marker); }
+
+/* Circuit drawing */
+.circuit { display: block; width: 100%; height: 100%; overflow: visible; }
+.wire-ink path { fill: none; stroke: var(--ink); stroke-width: 14; stroke-linecap: round; }
+.wire-core path { fill: none; stroke: var(--copper); stroke-width: 6; stroke-linecap: round; }
+.wire-core path.live { stroke: var(--marker); }
+.wire-flow path { fill: none; stroke: none; }
+.column { cursor: pointer; outline: none; }
+.area { fill: transparent; }
+.column:focus-visible .area { stroke: var(--sweater); stroke-width: 5; }
+.battery rect, .battery path { stroke: var(--ink); stroke-width: 4.5; stroke-linejoin: round; }
+.battery .nub { fill: var(--copper); }
+.battery .plus { fill: var(--sweater); }
+.battery .minus { fill: var(--ink); }
+.battery .sign { fill: none; stroke: var(--paper); stroke-width: 5; stroke-linecap: round; }
+.glass { fill: var(--paper); stroke: var(--ink); stroke-width: 4.5; stroke-linejoin: round; }
+.filament { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+.base { fill: var(--copper); stroke: var(--ink); stroke-width: 4.5; }
+.thread { fill: none; stroke: var(--ink); stroke-width: 2.6; }
+.tip, .pin { fill: var(--ink); }
+.rays path { stroke: var(--marker); stroke-width: 9; stroke-linecap: round; opacity: 0; }
+.arm { transform: rotate(40deg); transition: transform 0.16s ease-in; }
+.arm-ink { stroke: var(--ink); stroke-width: 14; stroke-linecap: round; }
+.arm-core { stroke: var(--copper); stroke-width: 6; stroke-linecap: round; }
+.knob { fill: var(--sweater); stroke: var(--ink); stroke-width: 4.5; }
+.column.on .arm { transform: none; }
+.column.on .arm-core { stroke: var(--marker); }
+.column.on .glass { fill: var(--marker); }
+.column.on .rays path { opacity: 1; }
+.column.on .label { opacity: 1; }
+.machine .body { fill: var(--sweater); stroke: var(--ink); stroke-width: 6; }
+.machine .plate { fill: var(--paper); stroke: var(--ink); stroke-width: 5; }
+.machine .plus-sign { fill: none; stroke: var(--ink); stroke-width: 22; stroke-linecap: round; }
+.machine .foot { stroke: var(--ink); stroke-width: 22; stroke-linecap: round; }
+.square.big { cursor: default; }
+.square.big text { font-size: 64px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The light comes on when the switch touches the contact, not before. */
+  .wire-core path.live, .wire-flow path.live, .column.on .arm-core,
+  .column.on .glass, .column.on .rays path { transition: all 0s 0.16s; }
+  .wire-flow path.live {
+    stroke: var(--ink);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 0.1 23.9;
+    animation: flow 0.9s linear infinite;
+  }
+  @keyframes flow { to { stroke-dashoffset: -24; } }
+}
 
 /* Hand drawing */
 .square { cursor: pointer; }
@@ -235,12 +298,26 @@ button.cell:focus-visible { position: relative; z-index: 1; outline-offset: 0; }
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: auto auto minmax(250px, 1fr);
   }
-  .page[data-hands='0'] {
+  .page[data-layout='sheet'] {
     grid-template-rows: auto auto minmax(0, 1fr);
     grid-template-areas: 'words words' 'sheet sheet' 'count count';
   }
-  .page[data-hands='1'] { grid-template-areas: 'words words' 'count count' 'right right'; }
-  .page[data-hands='2'] { grid-template-areas: 'words words' 'count count' 'left right'; }
+  .page[data-layout='hand'] { grid-template-areas: 'words words' 'count count' 'right right'; }
+  .page[data-layout='machine'] {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: 'words words' 'figure figure';
+  }
+  .page[data-layout='wire'] { grid-template-areas: 'words words' 'count count' 'figure figure'; }
+  .page[data-layout='wires'] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(180px, 1fr);
+    grid-template-areas: 'words words' 'count count' 'figure figure' 'right right';
+  }
+  .page[data-layout='wires'] .count { display: flex; align-items: center; gap: 1rem; }
+  .page[data-layout='wires'] .note { margin: 0; }
+  .page[data-layout='wires'] .slot-figure { min-height: auto; padding-bottom: 0.75rem; }
+  .page[data-layout='wires'] .circuit { height: auto; max-height: 40vh; }
+  .page[data-layout='hands'] { grid-template-areas: 'words words' 'count count' 'left right'; }
   .page .number.number { font-size: clamp(4rem, 14vw, 8rem); }
 }
 
@@ -261,7 +338,7 @@ button.cell:focus-visible { position: relative; z-index: 1; outline-offset: 0; }
   :root { --bar: 60px; --cell: 46px; }
   body { font-size: 1rem; }
   .page { padding: 16px 24px 0; }
-  h1, .page[data-hands='2'] h1 { font-size: 1.5rem; }
+  h1, .page[data-layout='hands'] h1 { font-size: 1.5rem; }
   .page .number.number { font-size: 3.25rem; }
   .bar { padding-block: 0.3rem; }
   .button { min-height: 44px; padding-block: 0.35em; }
@@ -269,4 +346,5 @@ button.cell:focus-visible { position: relative; z-index: 1; outline-offset: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .button:active { transform: none; }
+  .arm { transition: none; }
 }

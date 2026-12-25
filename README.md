@@ -15,6 +15,7 @@ Funziona anche senza internet: basta scaricare la cartella e aprire
    il nome: sistema binario. *(fatto)*
 2. **Numeri nei fili.** Vogliamo una macchina che faccia le somme da sola. Una
    macchina non ha dita, ha fili: se la corrente passa è 1, se non passa è 0.
+   *(fatto)*
 3. **La macchina che fa le somme.** Le porte OR, AND e XOR, scoperte cercando
    di sommare 1 + 1.
 4. **I dubbi.** Perché tutta questa fatica con 0 e 1? Non bastava un filo solo,
@@ -38,6 +39,7 @@ Funziona anche senza internet: basta scaricare la cartella e aprire
 ## File
 
 - `hand.js` disegna una mano in SVG e la mette in qualsiasi posizione.
+- `circuit.js` disegna pila, fili, interruttori e lampadine.
 - `lesson.js` contiene i testi e le pagine.
 - `style.css` contiene colori e impaginazione.
 - `fonts/` contiene Shantell Sans e Atkinson Hyperlegible Next, con licenza OFL.

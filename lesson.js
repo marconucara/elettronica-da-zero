@@ -27,6 +27,10 @@
   const right = new Hand($('right'), 'palm', TITLES.map((t) => `${t} destro`), press(0));
   const left = new Hand($('left'), 'back', TITLES.map((t) => `${t} sinistro`), press(5));
 
+  const oneWire = new Circuit([1], press(0));
+  const fiveWires = new Circuit(POWERS.slice(0, 5), press(0));
+  const machine = drawMachine();
+
   /** The single move that goes from n to n + 1, told in words. */
   function move(n) {
     let up = 0;
@@ -48,7 +52,7 @@
 
   // The child sees it, tries it, and only then reads how it works. What each
   // finger is worth stays hidden (no `weights`) until the page about it.
-  const PAGES = [
+  const FINGERS = [
     {
       id: 'inizio',
       title: 'Fin dove sai contare con le dita?',
@@ -132,7 +136,7 @@
     {
       id: 'altra-mano',
       title: "Adesso l'altra mano",
-      hands: 2,
+      layout: 'hands',
       text: [
         'La destra è piena: 31. Per andare avanti serve un dito nuovo: il pollice della sinistra.',
         'Gira la sinistra con il dorso verso di te, così anche il suo pollice sta a destra. Potresti partire dal mignolo, lo decidi tu, ma dal pollice viene più naturale.',
@@ -151,7 +155,7 @@
     {
       id: 'milleventitre',
       title: 'Si arriva a 1023',
-      hands: 2,
+      layout: 'hands',
       text: [
         'Dieci dita, e ogni posizione è un numero diverso. Con lo zero sono 1024 posizioni.',
         'Se conti un numero al secondo, per arrivare in fondo ci metti 17 minuti.',
@@ -186,7 +190,7 @@
     {
       id: 'solo-foglio',
       title: 'Il quaderno basta',
-      hands: 0,
+      layout: 'sheet',
       text: [
         'Ogni quadretto fa il lavoro di un dito. Toccali: 0 diventa 1, e 1 diventa 0.',
         'Le dita a un certo punto finiscono. I quadretti no: aggiungine qualcuno e guarda dove arrivi.',
@@ -224,7 +228,7 @@
     {
       id: 'binario',
       title: 'Si chiama sistema binario',
-      hands: 0,
+      layout: 'sheet',
       plain: true,
       text: [
         'Di solito scrivi i numeri con dieci cifre, da 0 a 9. Qui ne bastano due: 0 e 1. “Bi” vuol dire due, come in bicicletta.',
@@ -246,6 +250,50 @@
     },
   ];
 
+  const WIRES = [
+    {
+      id: 'macchina',
+      title: 'E se contasse una macchina?',
+      layout: 'machine',
+      figure: machine,
+      text: [
+        'Questo modo di contare non è nato per le mani. È stato scoperto più di trecento anni fa, giocando con i numeri, e per tanto tempo è servito a poco.',
+        "Poi è arrivata l'elettricità, e con lei un'idea: costruire una macchina che fa le somme da sola. Ma una macchina non ha dita. Ha fili.",
+      ],
+      start: () => show(0),
+      done: () => true,
+    },
+    {
+      id: 'un-filo',
+      title: 'Un filo sa dire due cose',
+      layout: 'wire',
+      figure: oneWire.svg,
+      text: ["Tocca l'interruttore. Se la corrente passa, la lampadina si accende: è il nostro 1. Se non passa, resta spenta: è lo 0."],
+      start: () => show(0),
+      note: (n) => (n ? 'La corrente passa, come un dito alzato.' : 'La corrente non passa, come un dito abbassato.'),
+      done: (n) => n === 1,
+    },
+    {
+      id: 'cinque-fili',
+      title: 'Cinque fili, come cinque dita',
+      layout: 'wires',
+      figure: fiveWires.svg,
+      weights: POWERS,
+      press: true,
+      text: ['Con un filo solo arrivi a 1. Con cinque fili fai tutti i numeri che facevi con una mano. Accendi le lampadine e guarda le dita.'],
+      start: () => show(0),
+      note: (n) => (bits(n).length > 1 ? sum(n) : ''),
+      done: (n) => n > 0,
+    },
+  ];
+
+  const CHAPTERS = [
+    { title: 'Fino a 1023', pages: FINGERS },
+    { title: 'Numeri nei fili', pages: WIRES },
+  ];
+  const PAGES = CHAPTERS.flatMap((chapter) => chapter.pages);
+  const chapterOf = (p) => CHAPTERS.findIndex((chapter) => chapter.pages.includes(p));
+
   function stopTimer() {
     clearInterval(timer);
     timer = null;
@@ -265,6 +313,8 @@
     value = next;
     right.pose(value & 31, instant);
     left.pose(value >> 5, instant);
+    oneWire.set(value);
+    fiveWires.set(value);
     $('number').textContent = value;
     $('note').textContent = p.note ? p.note(value, before) : '';
     renderActions(p.actions ? p.actions(value) : []);
@@ -336,7 +386,8 @@
     stopTimer();
     index = to;
     const p = PAGES[index];
-    page.dataset.hands = p.hands ?? 1;
+    page.dataset.layout = p.layout || 'hand';
+    $('figure').replaceChildren(...(p.figure ? [p.figure] : []));
     $('number').hidden = Boolean(p.plain);
     right.squares(Boolean(p.squares));
     right.align('xMid');
@@ -350,15 +401,32 @@
     right.setPressable(Boolean(p.press));
     left.setPressable(Boolean(p.press));
     $('back').disabled = index === 0;
-    $('next').textContent = index === PAGES.length - 1 ? 'Ricomincia' : 'Avanti';
-    [...$('steps').children].forEach((li, i) => {
-      const button = li.firstChild;
-      button.classList.toggle('past', i < index);
-      if (i === index) button.setAttribute('aria-current', 'step');
-      else button.removeAttribute('aria-current');
-    });
+    renderPlace(p);
     page.scrollTop = 0;
     p.start();
+  }
+
+  // The bar shows the chapter and one small square for each of its pages.
+  function renderPlace(p) {
+    const number = chapterOf(p);
+    const { title, pages } = CHAPTERS[number];
+    const first = PAGES.indexOf(pages[0]);
+    const isLast = p === pages[pages.length - 1];
+    $('chapter').textContent = `${number + 1}. ${title}`;
+    if (index === PAGES.length - 1) $('next').textContent = 'Ricomincia';
+    else $('next').textContent = isLast ? `Capitolo ${number + 2}` : 'Avanti';
+    $('steps').replaceChildren(
+      ...pages.map((_, i) => {
+        const button = Object.assign(document.createElement('button'), { type: 'button' });
+        button.setAttribute('aria-label', `Pagina ${i + 1} di ${pages.length}`);
+        button.classList.toggle('past', first + i < index);
+        if (first + i === index) button.setAttribute('aria-current', 'step');
+        button.onclick = () => go(first + i);
+        const li = document.createElement('li');
+        li.append(button);
+        return li;
+      })
+    );
   }
 
   function go(to) {
@@ -373,14 +441,6 @@
     $('title').focus({ preventScroll: true });
   }
 
-  PAGES.forEach((p, i) => {
-    const button = Object.assign(document.createElement('button'), { type: 'button' });
-    button.setAttribute('aria-label', `Pagina ${i + 1} di ${PAGES.length}`);
-    button.onclick = () => go(i);
-    const li = document.createElement('li');
-    li.append(button);
-    $('steps').append(li);
-  });
   $('back').onclick = () => go(index - 1);
   $('next').onclick = () => go(index + 1);
   window.addEventListener('hashchange', fromHash);

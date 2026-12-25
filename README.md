@@ -1,21 +1,24 @@
-# Fino a 1023
+# Elettronica da zero
 
-Una piccola lezione interattiva per bambini, più o meno dagli 8 ai 12 anni:
-come fa un computer a contare, partendo dalle dita delle mani.
+Una prima lezione di elettronica per bambini, più o meno dagli 8 ai 12 anni.
+Si comincia contando con le dita e si arriva a una macchina che fa le somme.
 
-Per usarla basta aprire `index.html` con un doppio clic. Non serve installare
-niente e funziona anche senza internet.
+Si apre qui: https://marconucara.github.io/elettronica-da-zero/
+
+Funziona anche senza internet: basta scaricare la cartella e aprire
+`index.html` con un doppio clic. Non serve installare niente.
 
 ## Capitoli
 
-1. **Contare con le dita.** Con una mano si arriva a 31, con due a 1023. Poi le
+1. **Fino a 1023.** Contare con le dita, prima con una mano e poi con due. Le
    stesse posizioni si scrivono sul quaderno, con 0 e 1, e solo alla fine si dà
    il nome: sistema binario. *(fatto)*
-2. **Un filo, acceso o spento.** L'idea era nata giocando con i numeri ed è
-   rimasta quasi inutilizzata finché non è arrivata l'elettricità. Perché due
-   livelli funzionano meglio di dieci, visto con una lampadina.
-3. **Una macchina che fa le somme.** Le porte OR, AND e XOR, scoperte cercando
+2. **Numeri nei fili.** Vogliamo una macchina che faccia le somme da sola. Una
+   macchina non ha dita, ha fili: se la corrente passa è 1, se non passa è 0.
+3. **La macchina che fa le somme.** Le porte OR, AND e XOR, scoperte cercando
    di sommare 1 + 1.
+4. **I dubbi.** Perché tutta questa fatica con 0 e 1? Non bastava un filo solo,
+   con più o meno corrente per i numeri da 0 a 9?
 
 ## Scelte da mantenere
 
@@ -27,6 +30,8 @@ niente e funziona anche senza internet.
 - Si parte dal pollice con tutte e due le mani. La destra si guarda dal palmo e
   la sinistra dal dorso, così i pollici sono entrambi a destra e le dita sono
   già nell'ordine delle cifre scritte.
+- Prima il perché, poi il come: dei fili si parla quando servono a costruire
+  qualcosa, e i dubbi arrivano dopo che la macchina funziona.
 - Il giallo evidenziatore vuol dire sempre "acceso": dito alzato, cifra 1,
   lampadina accesa. Si usa anche per il pulsante da premere.
 

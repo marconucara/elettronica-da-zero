@@ -1,0 +1,266 @@
+/*
+ * The lesson: a list of pages sharing the same pair of hands.
+ * `value` is what the hands show, one bit per finger, right thumb first.
+ */
+(function () {
+  'use strict';
+
+  const NAMES = ['il pollice', "l'indice", 'il medio', "l'anulare", 'il mignolo'];
+  const TITLES = ['Pollice', 'Indice', 'Medio', 'Anulare', 'Mignolo'];
+  const POWERS = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512];
+
+  const $ = (id) => document.getElementById(id);
+  const page = $('page');
+  const bits = (n) => POWERS.filter((p) => n & p);
+  const sum = (n) => bits(n).reverse().join(' + ');
+  const list = (names) =>
+    names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
+
+  let value = 0;
+  let index = 0;
+  let timer = null;
+
+  const press = (offset) => (finger) => {
+    stopTimer();
+    show(value ^ (1 << (finger + offset)));
+  };
+  const right = new Hand($('right'), 'palm', TITLES.map((t) => `${t} destro`), press(0));
+  const left = new Hand($('left'), 'back', TITLES.map((t) => `${t} sinistro`), press(5));
+
+  /** The single move that goes from n to n + 1, told in words. */
+  function move(n) {
+    let up = 0;
+    while (n & (1 << up)) up++;
+    const lowered = NAMES.slice(0, up);
+    if (up === 0) return 'Alza il pollice.';
+    return `Alza ${NAMES[up]}, abbassa ${list(lowered)}.`;
+  }
+
+  const steps = (n, last) => [
+    { label: 'Conta ancora', main: true, off: n === last, run: () => show(n + 1) },
+    { label: 'Torna di uno', off: n === 0, run: () => show(n - 1) },
+  ];
+
+  const CHALLENGES = [3, 9, 19, 6, 21, 28, 31];
+  let challenge = 0;
+
+  // The child sees it, tries it, and only then reads how it works. What each
+  // finger is worth stays hidden (no `weights`) until the page about it.
+  const PAGES = [
+    {
+      id: 'inizio',
+      title: 'Fin dove sai contare con le dita?',
+      text: [
+        'Fino a 10, di sicuro. Io arrivo a 1023, con le stesse dieci dita.',
+        'Comincio con una mano sola. Premi “Conta ancora” e fai come me: mano destra, palmo verso di te.',
+      ],
+      start() {
+        this.reached = 0;
+        show(0);
+      },
+      note(n) {
+        this.reached = Math.max(this.reached, n);
+        return n === 31 ? '31, con una mano sola!' : '';
+      },
+      actions: (n) => steps(n, 31),
+      done() {
+        return this.reached >= 8;
+      },
+    },
+    {
+      id: 'prova-tu',
+      title: 'Adesso prova tu',
+      text: ['Tocca le dita per alzarle e abbassarle come vuoi, e guarda che numero esce.'],
+      press: true,
+      start: () => show(0),
+      done: (n) => n > 0,
+    },
+    {
+      id: 'trucco',
+      title: 'Hai scoperto il trucco?',
+      text: [
+        'Di solito conta quante dita alzi. Qui conta quali.',
+        'Per andare avanti di uno, parti dal pollice e cerca il primo dito abbassato. Alzalo, e abbassa tutti quelli che hai già passato.',
+      ],
+      start: () => show(0),
+      note: (n, before) => (n === before + 1 ? move(before) : ''),
+      actions: (n) => steps(n, 31),
+      done: (n) => n >= 4,
+    },
+    {
+      id: 'quanto-vale',
+      title: 'Ogni dito ha il suo numero',
+      text: [
+        'Dal pollice al mignolo: 1, 2, 4, 8, 16. Ogni dito vale il doppio di quello prima.',
+        'Se alzi più dita, sommi i loro numeri. Tocca le dita e guarda.',
+      ],
+      weights: POWERS,
+      press: true,
+      start: () => show(19),
+      note: (n) => (bits(n).length > 1 ? `${sum(n)} fa ${n}.` : ''),
+      done: () => true,
+    },
+    {
+      id: 'tocca-a-te',
+      title: () => `Fai il ${CHALLENGES[challenge]}`,
+      text: ['Quali dita servono? Provalo prima con la tua mano, poi tocca le dita qui.'],
+      weights: POWERS,
+      press: true,
+      start: () => show(0),
+      note(n) {
+        const goal = CHALLENGES[challenge];
+        if (n === goal) return bits(n).length > 1 ? `Giusto! ${sum(n)} fa ${n}.` : 'Giusto!';
+        if (n === 0) return '';
+        const gap = Math.abs(goal - n);
+        if (n > goal) return `Troppo: sei a ${n}, ${gap} in più.`;
+        return `Sei a ${n}. ${gap === 1 ? 'Manca' : 'Mancano'} ${gap}.`;
+      },
+      actions: (n) => [
+        {
+          label: 'Un altro numero',
+          main: n === CHALLENGES[challenge],
+          run() {
+            challenge = (challenge + 1) % CHALLENGES.length;
+            open(index);
+          },
+        },
+      ],
+      done: (n) => n === CHALLENGES[challenge],
+    },
+    {
+      id: 'altra-mano',
+      title: "Adesso l'altra mano",
+      hands: 2,
+      text: [
+        'La destra è piena: 31. Per andare avanti serve un dito nuovo: il pollice della sinistra.',
+        'Gira la sinistra con il dorso verso di te, così anche il suo pollice sta a destra. Potresti partire dal mignolo, lo decidi tu, ma dal pollice viene più naturale.',
+      ],
+      weights: POWERS,
+      press: true,
+      start: () => show(31),
+      note(n) {
+        if (n === 31) return '';
+        if (n === 32) return 'Pollice sinistro su, tutta la destra giù. La regola è la stessa.';
+        return bits(n).length > 1 ? sum(n) : '';
+      },
+      actions: (n) => steps(n, 1023),
+      done: (n) => n >= 32,
+    },
+    {
+      id: 'milleventitre',
+      title: 'Si arriva a 1023',
+      hands: 2,
+      text: [
+        'Dieci dita, e ogni posizione è un numero diverso. Con lo zero sono 1024 posizioni.',
+        'Se conti un numero al secondo, per arrivare in fondo ci metti 17 minuti.',
+      ],
+      weights: POWERS,
+      press: true,
+      start: () => show(1023),
+      note: (n) => (bits(n).length > 1 ? sum(n) : ''),
+      actions: (n) => [
+        timer
+          ? { label: 'Ferma', main: true, run: () => { stopTimer(); show(value); } }
+          : { label: 'Falle contare', main: true, run: () => { if (value === 1023) show(0); autoplay(1000, 1023); show(value); } },
+        { label: 'Tutte su', off: n === 1023, run: () => { stopTimer(); show(1023); } },
+        { label: 'Tutte giù', off: n === 0, run: () => { stopTimer(); show(0); } },
+      ],
+      done: () => true,
+    },
+  ];
+
+  function stopTimer() {
+    clearInterval(timer);
+    timer = null;
+  }
+
+  function autoplay(every, last) {
+    stopTimer();
+    timer = setInterval(() => {
+      if (value >= last - 1) stopTimer();
+      show(Math.min(value + 1, last));
+    }, every);
+  }
+
+  function show(next, instant) {
+    const p = PAGES[index];
+    const before = value;
+    value = next;
+    right.pose(value & 31, instant);
+    left.pose(value >> 5, instant);
+    $('number').textContent = value;
+    $('note').textContent = p.note ? p.note(value, before) : '';
+    renderActions(p.actions ? p.actions(value) : []);
+    $('next').classList.toggle('ready', p.done(value));
+  }
+
+  // Buttons are reused, so keyboard focus survives a redraw.
+  function renderActions(actions) {
+    const box = $('actions');
+    while (box.children.length > actions.length) box.lastChild.remove();
+    actions.forEach((action, i) => {
+      const button = box.children[i] || box.appendChild(document.createElement('button'));
+      button.type = 'button';
+      button.className = action.main ? 'button main' : 'button';
+      button.textContent = action.label;
+      button.disabled = Boolean(action.off);
+      button.onclick = action.run;
+    });
+  }
+
+  function open(to) {
+    stopTimer();
+    index = to;
+    const p = PAGES[index];
+    page.dataset.hands = p.hands || 1;
+    right.align('xMid');
+    left.align('xMid');
+    $('title').textContent = typeof p.title === 'function' ? p.title() : p.title;
+    $('text').replaceChildren(
+      ...p.text.map((line) => Object.assign(document.createElement('p'), { textContent: line }))
+    );
+    right.label(p.weights ? p.weights.slice(0, 5) : null);
+    left.label(p.weights ? p.weights.slice(5) : null);
+    right.setPressable(Boolean(p.press));
+    left.setPressable(Boolean(p.press));
+    $('back').disabled = index === 0;
+    $('next').textContent = index === PAGES.length - 1 ? 'Ricomincia' : 'Avanti';
+    [...$('steps').children].forEach((li, i) => {
+      const button = li.firstChild;
+      button.classList.toggle('past', i < index);
+      if (i === index) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
+    page.scrollTop = 0;
+    p.start();
+  }
+
+  function go(to) {
+    const target = (to + PAGES.length) % PAGES.length;
+    if (location.hash.slice(1) === PAGES[target].id) open(target);
+    else location.hash = PAGES[target].id;
+  }
+
+  function fromHash() {
+    const found = PAGES.findIndex((p) => p.id === location.hash.slice(1));
+    open(Math.max(0, found));
+    $('title').focus({ preventScroll: true });
+  }
+
+  PAGES.forEach((p, i) => {
+    const button = Object.assign(document.createElement('button'), { type: 'button' });
+    button.setAttribute('aria-label', `Pagina ${i + 1} di ${PAGES.length}`);
+    button.onclick = () => go(i);
+    const li = document.createElement('li');
+    li.append(button);
+    $('steps').append(li);
+  });
+  $('back').onclick = () => go(index - 1);
+  $('next').onclick = () => go(index + 1);
+  window.addEventListener('hashchange', fromHash);
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' && index < PAGES.length - 1) go(index + 1);
+    if (e.key === 'ArrowLeft' && index > 0) go(index - 1);
+  });
+  fromHash();
+})();

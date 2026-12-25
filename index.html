@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fino a 1023 con le dita</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page" id="page">
+    <section class="words">
+      <h1 id="title" tabindex="-1"></h1>
+      <div id="text" class="text"></div>
+    </section>
+    <section class="count">
+      <output id="number" class="number"></output>
+      <div id="actions" class="actions"></div>
+      <p id="note" class="note" aria-live="polite"></p>
+    </section>
+    <div class="slot slot-left"><svg id="left" aria-label="Mano sinistra, vista dal dorso"></svg></div>
+    <div class="slot slot-right"><svg id="right" aria-label="Mano destra, vista dal palmo"></svg></div>
+  </main>
+  <nav class="bar" aria-label="Pagine">
+    <button type="button" id="back" class="button">Indietro</button>
+    <ol id="steps" class="steps"></ol>
+    <button type="button" id="next" class="button">Avanti</button>
+  </nav>
+  <script src="hand.js"></script>
+  <script src="lesson.js"></script>
+</body>
+</html>

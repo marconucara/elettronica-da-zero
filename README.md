@@ -17,9 +17,9 @@ Funziona anche senza internet: basta scaricare la cartella e aprire
    macchina non ha dita, ha fili: se la corrente passa è 1, se non passa è 0.
    *(fatto)*
 3. **La macchina che fa le somme.** Le porte OR, AND e XOR, scoperte cercando
-   di sommare 1 + 1.
+   di sommare 1 + 1. *(fatto)*
 4. **I dubbi.** Perché tutta questa fatica con 0 e 1? Non bastava un filo solo,
-   con più o meno corrente per i numeri da 0 a 9?
+   con più o meno corrente per i numeri da 0 a 9? *(fatto)*
 
 ## Scelte da mantenere
 
@@ -41,7 +41,8 @@ Funziona anche senza internet: basta scaricare la cartella e aprire
 ## File
 
 - `hand.js` disegna una mano in SVG e la mette in qualsiasi posizione.
-- `circuit.js` disegna pila, fili, interruttori e lampadine.
+- `circuit.js` disegna pila, fili, interruttori e lampadine; `gates.js` i circuiti
+  OR, AND e XOR; `levels.js` i disegni del capitolo 4.
 - `chapter-1.js`, `chapter-2.js` e così via contengono i testi e le pagine di
   ogni capitolo.
 - `lesson.js` mostra le pagine e gestisce la navigazione.

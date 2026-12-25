@@ -18,6 +18,7 @@
   let value = 0;
   let current = null;
   let timer = null;
+  let tried = new Set(); // values shown since the page was opened
 
   // What the chapters can use.
   const app = {
@@ -86,14 +87,42 @@
     const p = current;
     const before = value;
     value = next;
+    tried.add(value);
     right.pose(value & 31);
     left.pose(value >> 5);
-    chapters.forEach((chapter) => chapter.draw && chapter.draw(value));
-    $('number').textContent = value;
-    $('note').textContent = p.note ? p.note(value, before) : '';
+    if (p.chapter.draw) p.chapter.draw(value);
+    $('number').textContent = p.read ? p.read(value) : value;
+    $('note').textContent = p.note ? p.note(value, before, tried) : '';
+    renderTable(p.table);
     renderActions(p.actions ? p.actions(value) : []);
     renderSheet(p.rows ? p.rows(value) : []);
-    $('next').classList.toggle('ready', p.done(value));
+    $('next').classList.toggle('ready', p.done(value, tried));
+  }
+
+  // The four small sums: what the bulb should do and, once tried, what it does.
+  function renderTable(table) {
+    $('table').hidden = !table;
+    if (!table) return;
+    const row = (tag, texts) => {
+      const line = document.createElement('tr');
+      texts.forEach((text) => line.append(Object.assign(document.createElement(tag), { textContent: text })));
+      return line;
+    };
+    $('table').replaceChildren(
+      row('th', ['Fili', 'Serve', 'Esce']),
+      ...table.need.map((need, n) => {
+        const out = table.out(n);
+        const line = row('td', [`${n >> 1} + ${n & 1}`, need, tried.has(n) ? out : '?']);
+        if (n === value) line.className = 'now';
+        if (tried.has(n)) {
+          const mark = document.createElement('span');
+          mark.className = out === need ? 'right' : 'wrong';
+          mark.textContent = out === need ? 'giusto' : 'sbagliato';
+          line.lastChild.append(' ', mark);
+        }
+        return line;
+      })
+    );
   }
 
   // Buttons are reused, so keyboard focus survives a redraw.
@@ -114,13 +143,13 @@
   // square just pressed keeps the keyboard focus.
   function renderSheet(rows) {
     const box = $('sheet');
-    const shape = rows.map((row) => row.cells.length).join();
+    const shape = [current.id, ...rows.map((row) => row.cells.length)].join();
     if (box.dataset.shape !== shape) {
       box.dataset.shape = shape;
       box.replaceChildren(
         ...rows.map((row) => {
           const line = document.createElement('div');
-          line.className = 'line';
+          line.className = `line${row.small ? ' small' : ''}${row.sum ? ' sum' : ''}`;
           if (row.label) {
             line.append(Object.assign(document.createElement('p'), { textContent: row.label }));
           }
@@ -138,19 +167,21 @@
             cells.append(slot);
           });
           line.append(cells);
+          if ('total' in row) line.append(Object.assign(document.createElement('b'), { className: 'total' }));
           return line;
         })
       );
     }
     rows.forEach((row, r) => {
       const slots = box.children[r].querySelector('.cells').children;
+      if ('total' in row) box.children[r].lastChild.textContent = row.total;
       row.cells.forEach((cell, c) => {
         const square = slots[c].lastChild;
-        square.className = cell.on ? 'cell on' : 'cell';
+        square.className = `cell${cell.on ? ' on' : ''}${cell.empty ? ' empty' : ''}`;
         square.textContent = String(cell.digit).trim();
         if (cell.press) {
           square.onclick = cell.press;
-          square.setAttribute('aria-label', `Quadretto da ${cell.weight}: ${cell.digit}`);
+          square.setAttribute('aria-label', `${cell.name || `Quadretto da ${cell.weight}`}: ${cell.digit}`);
         }
       });
     });
@@ -159,8 +190,10 @@
   function open(p) {
     halt();
     current = p;
+    tried = new Set();
     page.dataset.layout = p.layout || 'hand';
-    $('figure').replaceChildren(...(p.figure ? [p.figure] : []));
+    page.classList.toggle('dense', Boolean(p.dense));
+    $('figure').replaceChildren(...[].concat(p.figure || []));
     $('number').hidden = Boolean(p.plain);
     $('title').textContent = typeof p.title === 'function' ? p.title() : p.title;
     $('text').replaceChildren(

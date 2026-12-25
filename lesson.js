@@ -4,8 +4,9 @@
  *
  * `value` is what the page shows, one bit per finger or wire, rightmost first.
  *
- * Two separate ways to move around: the tabs on top change chapter, the bar at
- * the bottom changes page and never leaves the chapter.
+ * There is one way through: Avanti and Indietro run along every page of every
+ * chapter. The trail between them shows the whole road, with the chapter you
+ * are in opened up into its pages.
  */
 (function () {
   'use strict';
@@ -60,10 +61,10 @@
   chapters.forEach((chapter) => chapter.pages.forEach((p) => { p.chapter = chapter; }));
   const allPages = chapters.flatMap((chapter) => chapter.pages);
 
-  /** The last page of a chapter: the only one with a button to the next. */
+  /** The last page of a chapter sums it up; the very last one can start over. */
   function closingPage({ end, last }, i) {
-    const next = chapters[i + 1];
-    const text = next || last ? end.text : [...end.text, `Il capitolo ${i + 2} arriva presto.`];
+    const text = last || chapters[i + 1] ? end.text : [...end.text, `Il capitolo ${i + 2} arriva presto.`];
+    const isEnd = i === chapters.length - 1;
     return {
       id: `fine-capitolo-${i + 1}`,
       title: `Capitolo ${i + 1} finito!`,
@@ -71,10 +72,7 @@
       done: () => true,
       ...end,
       text,
-      actions: () => [
-        ...(next ? [{ label: `Vai al capitolo ${i + 2}`, main: true, run: () => go(next.pages[0]) }] : []),
-        { label: next || i === 0 ? 'Rifai questo capitolo' : 'Ricomincia da capo', run: () => go(chapters[next ? i : 0].pages[0]) },
-      ],
+      actions: () => (isEnd ? [{ label: 'Ricomincia da capo', run: () => go(allPages[0]) }] : []),
     };
   }
 
@@ -204,47 +202,46 @@
     left.label(p.weights ? p.weights.slice(5) : null);
     right.setPressable(Boolean(p.press));
     left.setPressable(Boolean(p.press));
-    renderTabs(p.chapter);
-    renderBar(p);
+    renderTrail(p);
     page.scrollTop = 0;
     p.start();
   }
 
-  function renderTabs(open) {
-    $('tabs').replaceChildren(
-      ...chapters.map((chapter, i) => {
-        const tab = document.createElement('a');
-        tab.href = `#${chapter.pages[0].id}`;
-        const name = Object.assign(document.createElement('span'), { textContent: chapter.title });
-        tab.append(Object.assign(document.createElement('b'), { textContent: i + 1 }), ' ', name);
-        if (chapter === open) tab.setAttribute('aria-current', 'true');
-        return tab;
-      })
-    );
-  }
-
-  function renderBar(p) {
-    const { pages } = p.chapter;
-    const at = pages.indexOf(p);
+  function renderTrail(p) {
+    const at = allPages.indexOf(p);
     $('back').disabled = at === 0;
-    $('next').disabled = at === pages.length - 1;
-    $('steps').replaceChildren(
-      ...pages.map((target, i) => {
-        const button = Object.assign(document.createElement('button'), { type: 'button' });
-        button.setAttribute('aria-label', `Pagina ${i + 1} di ${pages.length}`);
-        button.classList.toggle('past', i < at);
-        if (i === at) button.setAttribute('aria-current', 'step');
-        button.onclick = () => go(target);
+    $('next').disabled = at === allPages.length - 1;
+    const link = (target, name, className, text) => {
+      const a = document.createElement('a');
+      a.href = `#${target.id}`;
+      a.className = className;
+      a.textContent = text;
+      a.title = name;
+      a.setAttribute('aria-label', name);
+      return a;
+    };
+    $('trail').replaceChildren(
+      ...chapters.map(({ title, pages }, i) => {
         const li = document.createElement('li');
-        li.append(button);
+        const isPast = allPages.indexOf(pages[pages.length - 1]) < at;
+        const number = link(pages[0], `Capitolo ${i + 1}: ${title}`, isPast ? 'number-tag past' : 'number-tag', i + 1);
+        li.append(number);
+        if (p.chapter.pages !== pages) return li;
+        li.className = 'open';
+        const steps = Object.assign(document.createElement('span'), { className: 'steps' });
+        pages.forEach((target, k) => {
+          const step = link(target, `Pagina ${k + 1} di ${pages.length}`, allPages.indexOf(target) < at ? 'past' : '', '');
+          if (target === p) step.setAttribute('aria-current', 'step');
+          steps.append(step);
+        });
+        li.append(Object.assign(document.createElement('span'), { className: 'name', textContent: title }), steps);
         return li;
       })
     );
   }
 
   function turn(by) {
-    const { pages } = current.chapter;
-    const target = pages[pages.indexOf(current) + by];
+    const target = allPages[allPages.indexOf(current) + by];
     if (target) go(target);
   }
 

@@ -27,7 +27,6 @@
   --copper: #c3d0ee;
   --square: 28px;
   --bar: 76px;
-  --tabs: 46px;
   --cell: 84px;
   --hand: 'Shantell Sans', 'Comic Sans MS', sans-serif;
   --read: 'Handwritten Digits', 'Atkinson Hyperlegible Next', Verdana, sans-serif;
@@ -41,7 +40,7 @@ body {
   height: 100vh;
   height: 100dvh;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);
   color: var(--ink);
   font-family: var(--read);
@@ -54,44 +53,13 @@ body {
   background-size: var(--square) var(--square);
 }
 
-/* Chapters: the index tabs of a notebook, hanging from the top edge. */
-.tabs {
-  display: flex;
-  gap: 8px;
-  height: var(--tabs);
-  width: 100%;
-  max-width: 1480px;
-  margin: 0 auto;
-  padding: 0 calc(var(--square) * 2);
-}
-.tabs a {
-  display: flex;
-  align-items: center;
-  gap: 0.45em;
-  height: calc(100% - 6px);
-  padding: 0 0.9em;
-  color: var(--ink);
-  background: var(--paper);
-  border: 3px solid var(--ink);
-  border-top: 0;
-  border-radius: 0 0 10px 10px;
-  font-size: 0.9em;
-  font-weight: 600;
-  line-height: 1;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.tabs b { font: 800 1.15em/1 var(--hand); }
-.tabs a:hover { box-shadow: inset 0 0 0 2px var(--ink); }
-.tabs a[aria-current] { height: 100%; color: var(--paper); background: var(--ink); }
-
 /* Three columns: words, left hand, right hand. The right hand never moves;
    until the left one arrives, the words spread over its column. */
 .page {
   width: 100%;
   max-width: 1480px;
   margin: 0 auto;
-  padding: calc(var(--square) * 0.85) calc(var(--square) * 2) 0;
+  padding: calc(var(--square) * 1.4) calc(var(--square) * 2) 0;
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
@@ -130,8 +98,8 @@ body {
 
 .slot {
   min-height: 0;
-  max-height: calc(100vh - var(--bar) - var(--tabs));
-  max-height: calc(100dvh - var(--bar) - var(--tabs));
+  max-height: calc(100vh - var(--bar));
+  max-height: calc(100dvh - var(--bar));
   position: sticky;
   top: 0;
 }
@@ -232,18 +200,34 @@ button.cell:focus-visible { position: relative; z-index: 1; outline-offset: 0; }
 .bar .button.ready { background: var(--marker); border-color: var(--marker); }
 .bar .button:disabled { visibility: hidden; }
 .bar :focus-visible, .bar .button:focus-visible { outline-color: var(--paper); }
-.steps { display: flex; justify-content: center; min-width: 0; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.steps button {
-  display: block;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 2px solid var(--paper);
-  background: transparent;
-  cursor: pointer;
+/* One road through the four chapters: the part already walked is white, and the
+   chapter you are in opens up into its pages. */
+.trail { display: flex; align-items: center; justify-content: center; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.trail li { display: flex; align-items: center; }
+.trail li + li::before { content: ''; width: 18px; border-top: 3px solid var(--paper); }
+.trail a { color: inherit; text-decoration: none; }
+.number-tag {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--paper);
+  border-radius: 10px;
+  color: var(--paper);
+  font: 800 1.15rem/1 var(--hand);
 }
-.steps button.past { background: var(--paper); }
-.steps button[aria-current] { background: var(--marker); border-color: var(--marker); }
+.trail .number-tag { color: var(--paper); }
+.trail .number-tag.past { color: var(--ink); background: var(--paper); }
+.trail .open { position: relative; }
+.open .number-tag, .open .name, .open .steps { height: 46px; background: var(--paper); }
+.trail .open .number-tag { color: var(--ink); border-right: 0; border-radius: 10px 0 0 10px; }
+.open .name { display: flex; align-items: center; padding: 0 0.8em 0 0.1em; font-size: 0.95em; font-weight: 650; white-space: nowrap; }
+.steps { display: flex; align-items: center; gap: 5px; padding-right: 14px; border-radius: 0 10px 10px 0; }
+.steps a { width: 20px; height: 20px; border: 2.5px solid var(--ink); }
+.steps a { position: relative; }
+.steps a::after { content: ''; position: absolute; inset: -12px -4px; } /* easier to hit */
+.steps a.past { background: var(--ink); }
+.steps a[aria-current] { background: var(--marker); }
 
 /* The sum in columns: label, squares and value on one line. */
 .dense .line { display: grid; grid-template-columns: 9.5em auto 1fr; align-items: center; column-gap: 0.8rem; }
@@ -398,31 +382,27 @@ button.cell:focus-visible { position: relative; z-index: 1; outline-offset: 0; }
   .page .number.number { font-size: clamp(4rem, 14vw, 8rem); }
 }
 
-@media (orientation: portrait), (max-width: 620px) {
-  .tabs { padding-inline: max(18px, 4vw); }
-}
-
-@media (max-width: 760px) {
-  :root { --tabs: 42px; }
-  .tabs { gap: 5px; }
-  .tabs a { padding: 0 0.65em; font-size: 0.85em; }
-  .tabs a[aria-current] { min-width: 0; }
-  .tabs a[aria-current] span { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
-  .tabs a:not([aria-current]) { flex: 0 0 40px; justify-content: center; }
-  .tabs a:not([aria-current]) span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
+/* Not enough room on one line: the road goes above the two buttons. */
+@media (max-width: 900px) and (orientation: portrait), (max-width: 620px) {
+  :root { --bar: 122px; }
+  .bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .trail { grid-column: 1 / -1; grid-row: 1; }
+  #back { justify-self: start; }
+  #next { justify-self: end; }
 }
 
 @media (max-width: 620px) {
-  .bar { padding-inline: 14px; gap: 8px; }
-  .bar .button { padding-inline: 0.7em; }
-  .steps { gap: 3px; }
-  .steps button { width: 9px; height: 22px; border-width: 1.5px; }
+  .bar { padding-inline: 14px; }
+  .trail li + li::before { width: 7px; }
+  .number-tag { width: 34px; height: 38px; }
+  .open .number-tag, .open .name, .open .steps { height: 44px; }
+  .trail .open { display: grid; grid-template-rows: 25px 19px; grid-auto-flow: column; }
+  .trail .open::before, .open .number-tag { grid-row: 1 / 3; align-self: center; }
+  .open .name { grid-row: 1; }
+  .open .steps { grid-row: 2; }
+  .open .name { height: 25px; padding: 5px 10px 0 2px; font-size: 0.86rem; line-height: 1; border-radius: 0 10px 0 0; }
+  .open .steps { height: 19px; gap: 3px; padding: 0 10px 6px 2px; border-radius: 0 0 10px 0; }
+  .steps a { width: 11px; height: 11px; border-width: 2px; }
 }
 
 @media (max-width: 620px) {
@@ -433,17 +413,12 @@ button.cell:focus-visible { position: relative; z-index: 1; outline-offset: 0; }
   .dense .cell { font-size: 1.6rem; }
 }
 
-@media (max-width: 380px) {
-  .bar { padding-inline: 10px; gap: 6px; }
-  .steps { gap: 2px; }
-  .steps button { width: 7px; }
-}
-
 @media (orientation: landscape) and (max-height: 520px) {
-  :root { --bar: 60px; --tabs: 36px; --cell: 46px; }
+  :root { --bar: 60px; --cell: 46px; }
   body { font-size: 1rem; }
-  .tabs { padding-inline: 24px; }
-  .page { padding: 10px 24px 0; }
+  .page { padding: 14px 24px 0; }
+  .bar { padding-inline: 24px; }
+  .open .name { display: none; }
   h1, .page[data-layout='hands'] h1 { font-size: 1.5rem; }
   .page .number.number { font-size: 3.25rem; }
   .page[data-layout='machine'] .slot-figure,

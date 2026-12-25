@@ -33,8 +33,8 @@ Funziona anche senza internet: basta scaricare la cartella e aprire
   già nell'ordine delle cifre scritte.
 - Prima il perché, poi il come: dei fili si parla quando servono a costruire
   qualcosa, e i dubbi arrivano dopo che la macchina funziona.
-- Due navigazioni separate: le linguette in alto cambiano capitolo, la barra in
-  basso cambia pagina e non esce mai dal capitolo.
+- Una sola strada: Avanti e Indietro attraversano tutte le pagine di tutti i
+  capitoli, e il percorso in basso mostra dove sei.
 - Il giallo evidenziatore vuol dire sempre "acceso": dito alzato, cifra 1,
   lampadina accesa. Si usa anche per il pulsante da premere.
 

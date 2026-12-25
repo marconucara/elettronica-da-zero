@@ -147,7 +147,7 @@
       box.replaceChildren(
         ...rows.map((row) => {
           const line = document.createElement('div');
-          line.className = `line${row.small ? ' small' : ''}${row.sum ? ' sum' : ''}`;
+          line.className = 'line';
           if (row.label) {
             line.append(Object.assign(document.createElement('p'), { textContent: row.label }));
           }
@@ -165,21 +165,19 @@
             cells.append(slot);
           });
           line.append(cells);
-          if ('total' in row) line.append(Object.assign(document.createElement('b'), { className: 'total' }));
           return line;
         })
       );
     }
     rows.forEach((row, r) => {
       const slots = box.children[r].querySelector('.cells').children;
-      if ('total' in row) box.children[r].lastChild.textContent = row.total;
       row.cells.forEach((cell, c) => {
         const square = slots[c].lastChild;
-        square.className = `cell${cell.on ? ' on' : ''}${cell.empty ? ' empty' : ''}`;
+        square.className = cell.on ? 'cell on' : 'cell';
         square.textContent = String(cell.digit).trim();
         if (cell.press) {
           square.onclick = cell.press;
-          square.setAttribute('aria-label', `${cell.name || `Quadretto da ${cell.weight}`}: ${cell.digit}`);
+          square.setAttribute('aria-label', `Quadretto da ${cell.weight}: ${cell.digit}`);
         }
       });
     });
@@ -190,7 +188,6 @@
     current = p;
     tried = new Set();
     page.dataset.layout = p.layout || 'hand';
-    page.classList.toggle('dense', Boolean(p.dense));
     $('figure').replaceChildren(...[].concat(p.figure || []));
     $('number').hidden = Boolean(p.plain);
     $('title').textContent = typeof p.title === 'function' ? p.title() : p.title;

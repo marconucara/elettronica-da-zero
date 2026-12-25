@@ -41,6 +41,8 @@
     { label: 'Torna di uno', off: n === 0, run: () => show(n - 1) },
   ];
 
+  const binary = (n, size) => n.toString(2).padStart(size, '0');
+
   const CHALLENGES = [3, 9, 19, 6, 21, 28, 31];
   let challenge = 0;
 
@@ -167,6 +169,81 @@
       ],
       done: () => true,
     },
+    {
+      id: 'quaderno',
+      title: 'Servono proprio le mani?',
+      text: [
+        'Proviamo a scriverlo sul quaderno, un quadretto per ogni dito. Dito alzato: 1. Dito abbassato: 0.',
+        'Tocca le dita e guarda cosa si scrive.',
+      ],
+      weights: POWERS,
+      squares: true,
+      press: true,
+      start: () => show(19),
+      note: (n) => `Il numero ${n} si scrive ${binary(n, 5)}.`,
+      done: (n) => n !== 19,
+    },
+    {
+      id: 'solo-foglio',
+      title: 'Il quaderno basta',
+      hands: 0,
+      text: [
+        'Ogni quadretto fa il lavoro di un dito. Toccali: 0 diventa 1, e 1 diventa 0.',
+        'Le dita a un certo punto finiscono. I quadretti no: aggiungine qualcuno e guarda dove arrivi.',
+      ],
+      start() {
+        this.size = 5;
+        show(19);
+      },
+      rows(n) {
+        const cells = [];
+        for (let i = this.size - 1; i >= 0; i--) {
+          const digit = (n >> i) & 1;
+          cells.push({ digit, on: digit === 1, weight: 2 ** i, press: () => show(value ^ (2 ** i)) });
+        }
+        return [{ cells }];
+      },
+      note() {
+        const top = `Con ${this.size} quadretti arrivi fino a ${2 ** this.size - 1}.`;
+        return this.size > 10 ? `${top} Con le dita ti fermavi a 1023!` : top;
+      },
+      actions() {
+        const resize = (by) => () => {
+          this.size += by;
+          show(value & (2 ** this.size - 1));
+        };
+        return [
+          { label: 'Aggiungi un quadretto', main: true, off: this.size === 12, run: resize(1) },
+          { label: 'Toglilo', off: this.size === 5, run: resize(-1) },
+        ];
+      },
+      done() {
+        return this.size > 5;
+      },
+    },
+    {
+      id: 'binario',
+      title: 'Si chiama sistema binario',
+      hands: 0,
+      plain: true,
+      text: [
+        'Di solito scrivi i numeri con dieci cifre, da 0 a 9. Qui ne bastano due: 0 e 1. “Bi” vuol dire due, come in bicicletta.',
+        'Conta e guarda cosa succede quando le cifre finiscono.',
+      ],
+      start: () => show(7),
+      rows: (n) => [
+        { label: 'Con dieci cifre', cells: [...String(n).padStart(6)].map((digit) => ({ digit })) },
+        { label: 'Con due cifre', cells: [...n.toString(2).padStart(6)].map((digit) => ({ digit, on: digit === '1' })) },
+      ],
+      note(n, before) {
+        if (n !== before + 1) return '';
+        if (n === 8) return 'Sotto le cifre erano finite: si riparte da 0 e si scrive 1 nel quadretto a sinistra.';
+        if (n === 10) return 'Dopo il 9 sono finite anche sopra. Stessa mossa: si riparte da 0 e si scrive 1 a sinistra.';
+        return '';
+      },
+      actions: (n) => steps(n, 63),
+      done: (n) => n >= 10,
+    },
   ];
 
   function stopTimer() {
@@ -191,6 +268,7 @@
     $('number').textContent = value;
     $('note').textContent = p.note ? p.note(value, before) : '';
     renderActions(p.actions ? p.actions(value) : []);
+    renderSheet(p.rows ? p.rows(value) : []);
     $('next').classList.toggle('ready', p.done(value));
   }
 
@@ -208,11 +286,59 @@
     });
   }
 
+  // Rows of notebook squares. Rebuilt only when their shape changes, so the
+  // square just pressed keeps the keyboard focus.
+  function renderSheet(rows) {
+    const box = $('sheet');
+    const shape = rows.map((row) => row.cells.length).join();
+    if (box.dataset.shape !== shape) {
+      box.dataset.shape = shape;
+      box.replaceChildren(
+        ...rows.map((row) => {
+          const line = document.createElement('div');
+          line.className = 'line';
+          if (row.label) {
+            line.append(Object.assign(document.createElement('p'), { textContent: row.label }));
+          }
+          const cells = document.createElement('div');
+          cells.className = 'cells';
+          cells.style.setProperty('--count', row.cells.length);
+          row.cells.forEach((cell) => {
+            const slot = document.createElement('div');
+            if (cell.weight) {
+              slot.append(Object.assign(document.createElement('span'), { className: 'weight', textContent: cell.weight }));
+            }
+            const square = document.createElement(cell.press ? 'button' : 'span');
+            if (cell.press) square.type = 'button';
+            slot.append(square);
+            cells.append(slot);
+          });
+          line.append(cells);
+          return line;
+        })
+      );
+    }
+    rows.forEach((row, r) => {
+      const slots = box.children[r].querySelector('.cells').children;
+      row.cells.forEach((cell, c) => {
+        const square = slots[c].lastChild;
+        square.className = cell.on ? 'cell on' : 'cell';
+        square.textContent = String(cell.digit).trim();
+        if (cell.press) {
+          square.onclick = cell.press;
+          square.setAttribute('aria-label', `Quadretto da ${cell.weight}: ${cell.digit}`);
+        }
+      });
+    });
+  }
+
   function open(to) {
     stopTimer();
     index = to;
     const p = PAGES[index];
-    page.dataset.hands = p.hands || 1;
+    page.dataset.hands = p.hands ?? 1;
+    $('number').hidden = Boolean(p.plain);
+    right.squares(Boolean(p.squares));
     right.align('xMid');
     left.align('xMid');
     $('title').textContent = typeof p.title === 'function' ? p.title() : p.title;

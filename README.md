@@ -8,8 +8,9 @@ niente e funziona anche senza internet.
 
 ## Capitoli
 
-1. **Contare con le dita.** Con una mano si arriva a 31, con due a 1023. *(fatto)*
-   Poi le stesse posizioni si scrivono sul foglio, con 0 e 1: è il sistema binario.
+1. **Contare con le dita.** Con una mano si arriva a 31, con due a 1023. Poi le
+   stesse posizioni si scrivono sul quaderno, con 0 e 1, e solo alla fine si dà
+   il nome: sistema binario. *(fatto)*
 2. **Un filo, acceso o spento.** L'idea era nata giocando con i numeri ed è
    rimasta quasi inutilizzata finché non è arrivata l'elettricità. Perché due
    livelli funzionano meglio di dieci, visto con una lampadina.

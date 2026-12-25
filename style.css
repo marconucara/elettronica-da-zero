@@ -26,11 +26,13 @@
   --sweater: #e5483f;
   --square: 28px;
   --bar: 76px;
+  --cell: 84px;
   --hand: 'Shantell Sans', 'Comic Sans MS', sans-serif;
   --read: 'Handwritten Digits', 'Atkinson Hyperlegible Next', Verdana, sans-serif;
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -64,7 +66,14 @@ body {
 }
 .page[data-hands='1'] { grid-template-areas: 'words words right' 'count count right'; }
 .page[data-hands='2'] { grid-template-areas: 'words left right' 'count left right'; }
-.page[data-hands='1'] .slot-left { display: none; }
+.page[data-hands='0'] {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: 'words words words' 'sheet sheet sheet' 'count count count';
+}
+.page[data-hands='1'] .slot-left,
+.page[data-hands='0'] .slot,
+.page:not([data-hands='0']) .sheet { display: none; }
+.sheet { grid-area: sheet; }
 .words { grid-area: words; }
 .count { grid-area: count; }
 .slot-left { grid-area: left; }
@@ -101,8 +110,43 @@ h1:focus { outline: none; }
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.page[data-hands='2'] .number { font-size: clamp(3.5rem, 1rem + 6.5vw, 7.5rem); }
+.page:not([data-hands='1']) .number { font-size: clamp(3.5rem, 1rem + 6.5vw, 7.5rem); }
 .note { margin: 0 0 0.8em; max-width: 30em; font-weight: 550; text-wrap: pretty; }
+.page[data-hands='0'] .note { max-width: 46em; }
+.page[data-hands='0'] .count { margin-top: 0.5rem; }
+/* Notebook squares */
+.line + .line { margin-top: 0.8rem; }
+.line p { margin: 0 0 0.25rem; font-weight: 650; }
+.cells {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, var(--cell)));
+  padding-left: 3px;
+}
+.cells > div { margin-left: -3px; }
+.weight {
+  display: block;
+  margin-bottom: 0.2rem;
+  font: 750 clamp(0.8rem, 0.55rem + 0.7vw, 1.3rem)/1.2 var(--hand);
+  text-align: center;
+  opacity: 0.75;
+}
+.cell {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  font: 800 clamp(1.4rem, 0.7rem + 2.8vw, 3.4rem)/1 var(--hand);
+}
+button.cell { cursor: pointer; touch-action: manipulation; }
+button.cell:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+button.cell:focus-visible { position: relative; z-index: 1; outline-offset: 0; }
+.cell.on { background: var(--marker); }
+
 .actions { display: flex; flex-wrap: wrap; gap: 0.6em; }
 .actions:not(:empty) { margin: 0.35em 0 0.8em; }
 .button {
@@ -139,7 +183,7 @@ h1:focus { outline: none; }
 .bar .button.ready { background: var(--marker); border-color: var(--marker); }
 .bar .button:disabled { visibility: hidden; }
 .bar :focus-visible, .bar .button:focus-visible { outline-color: var(--paper); }
-.steps { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.steps { display: flex; justify-content: center; flex: 0 1 auto; min-width: 0; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .steps button {
   display: block;
   width: 24px;
@@ -153,6 +197,11 @@ h1:focus { outline: none; }
 .steps button[aria-current] { background: var(--marker); border-color: var(--marker); }
 
 /* Hand drawing */
+.square { cursor: pointer; }
+.square rect { fill: var(--paper); stroke: var(--ink); stroke-width: 4.5; }
+.square.up rect { fill: var(--marker); }
+.square text { font: 800 48px/1 var(--hand); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.pencil { fill: none; stroke: var(--ink); stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 1 9; opacity: 0.75; }
 .ink path { fill: var(--ink); stroke: var(--ink); stroke-width: 9; stroke-linejoin: round; }
 .skin, .skin path { fill: var(--skin); }
 .outline { fill: none; stroke: var(--ink); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -186,29 +235,34 @@ h1:focus { outline: none; }
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: auto auto minmax(250px, 1fr);
   }
+  .page[data-hands='0'] {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: 'words words' 'sheet sheet' 'count count';
+  }
   .page[data-hands='1'] { grid-template-areas: 'words words' 'count count' 'right right'; }
   .page[data-hands='2'] { grid-template-areas: 'words words' 'count count' 'left right'; }
-  .number, .page[data-hands='2'] .number { font-size: clamp(4rem, 14vw, 8rem); }
+  .page .number.number { font-size: clamp(4rem, 14vw, 8rem); }
 }
 
 @media (max-width: 620px) {
   .bar { padding-inline: 14px; gap: 8px; }
   .bar .button { padding-inline: 0.7em; }
   .steps { gap: 3px; }
-  .steps button { width: 11px; height: 22px; border-width: 1.5px; }
+  .steps button { width: 9px; height: 22px; border-width: 1.5px; }
 }
 
 @media (max-width: 380px) {
   .bar { padding-inline: 10px; gap: 6px; }
-  .steps button { width: 8px; }
+  .steps { gap: 2px; }
+  .steps button { width: 7px; }
 }
 
 @media (orientation: landscape) and (max-height: 520px) {
-  :root { --bar: 60px; }
+  :root { --bar: 60px; --cell: 46px; }
   body { font-size: 1rem; }
   .page { padding: 16px 24px 0; }
   h1, .page[data-hands='2'] h1 { font-size: 1.5rem; }
-  .number, .page[data-hands='2'] .number { font-size: 3.25rem; }
+  .page .number.number { font-size: 3.25rem; }
   .bar { padding-block: 0.3rem; }
   .button { min-height: 44px; padding-block: 0.35em; }
 }

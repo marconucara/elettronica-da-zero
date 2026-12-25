@@ -13,6 +13,8 @@
 
   const NS = 'http://www.w3.org/2000/svg';
   const VIEW = { width: 470, height: 626 };
+  // Notebook squares above the hand, one per finger, drawn by `squares()`.
+  const SQUARE = { size: 72, right: 346, top: -112 };
 
   // Base point, angle from vertical, length, width at the base and at the tip.
   const THUMB = { x: 284, y: 432, angle: 43, length: 176, base: 82, tip: 48 };
@@ -108,6 +110,8 @@
       this.cuff(root);
       const labels = el('g', { class: 'labels' }, root);
       const hits = el('g', { class: 'hits' }, root);
+      this.row = el('g', { class: 'squares', 'aria-hidden': 'true' }, root);
+      this.row.style.display = 'none';
 
       this.parts = FINGERS.map((f, i) => {
         const place = `translate(${f.x} ${f.y}) rotate(${f.angle})`;
@@ -141,6 +145,7 @@
         const ly = f.y - Math.cos(rad) * reach;
         part.label = el('text', { x: lx, y: ly, class: 'label' }, labels);
 
+        this.square(part, i, lx, ly, onPress);
         part.hit = this.hitArea(f, i, place, reach + 22);
         part.hit.addEventListener('click', () => onPress(i));
         part.hit.addEventListener('keydown', (e) => {
@@ -182,6 +187,26 @@
         el('path', { class: 'area-down', d: 'M 244 366 L 326 366 L 326 486 L 244 486 Z' }, hit);
       }
       return hit;
+    }
+
+    square(part, i, x, y, onPress) {
+      const { size, right, top } = SQUARE;
+      const cx = right - i * size;
+      const foot = top + size;
+      el('path', { class: 'pencil', d: `M ${x} ${y - 26} C ${x} ${y - 60}, ${cx} ${foot + 50}, ${cx} ${foot + 8}` }, this.row);
+      const cell = el('g', { class: 'square' }, this.row);
+      el('rect', { x: cx - size / 2, y: top, width: size, height: size }, cell);
+      part.digit = el('text', { x: cx, y: top + size / 2 + 2 }, cell);
+      part.digit.textContent = '0';
+      cell.addEventListener('click', () => onPress(i));
+      part.cell = cell;
+    }
+
+    /** Shows or hides the notebook squares where each finger writes 0 or 1. */
+    squares(on) {
+      this.row.style.display = on ? '' : 'none';
+      const top = on ? SQUARE.top - 6 : 0;
+      this.svg.setAttribute('viewBox', `0 ${top} ${VIEW.width} ${VIEW.height - top}`);
     }
 
     fingerDetail(part, f, i) {
@@ -263,6 +288,8 @@
         const up = this.target[i] === 1;
         part.label.classList.toggle('up', up);
         part.hit.classList.toggle('up', up);
+        part.cell.classList.toggle('up', up);
+        part.digit.textContent = up ? '1' : '0';
         this.describe(part, i);
       });
       if (instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {

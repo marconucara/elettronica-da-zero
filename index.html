@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <nav class="tabs" id="tabs" aria-label="Capitoli"></nav>
   <main class="page" id="page">
     <section class="words">
       <h1 id="title" tabindex="-1"></h1>
@@ -23,16 +24,16 @@
     <div class="slot slot-left"><svg id="left" aria-label="Mano sinistra, vista dal dorso"></svg></div>
     <div class="slot slot-right"><svg id="right" aria-label="Mano destra, vista dal palmo"></svg></div>
   </main>
-  <nav class="bar" aria-label="Pagine">
+  <nav class="bar" aria-label="Pagine del capitolo">
     <button type="button" id="back" class="button">Indietro</button>
-    <div class="place">
-      <p id="chapter" class="chapter"></p>
-      <ol id="steps" class="steps"></ol>
-    </div>
+    <ol id="steps" class="steps"></ol>
     <button type="button" id="next" class="button">Avanti</button>
   </nav>
   <script src="hand.js"></script>
   <script src="circuit.js"></script>
+  <script>const CHAPTERS = [];</script>
+  <script src="chapter-1.js"></script>
+  <script src="chapter-2.js"></script>
   <script src="lesson.js"></script>
 </body>
 </html>

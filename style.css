@@ -27,6 +27,7 @@
   --copper: #c3d0ee;
   --square: 28px;
   --bar: 76px;
+  --tabs: 46px;
   --cell: 84px;
   --hand: 'Shantell Sans', 'Comic Sans MS', sans-serif;
   --read: 'Handwritten Digits', 'Atkinson Hyperlegible Next', Verdana, sans-serif;
@@ -40,7 +41,7 @@ body {
   height: 100vh;
   height: 100dvh;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   color: var(--ink);
   font-family: var(--read);
   font-size: clamp(1.0625rem, 0.95rem + 0.55vw, 1.375rem);
@@ -52,13 +53,44 @@ body {
   background-size: var(--square) var(--square);
 }
 
+/* Chapters: the index tabs of a notebook, hanging from the top edge. */
+.tabs {
+  display: flex;
+  gap: 8px;
+  height: var(--tabs);
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 0 calc(var(--square) * 2);
+}
+.tabs a {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  height: calc(100% - 6px);
+  padding: 0 0.9em;
+  color: var(--ink);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  font-size: 0.9em;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tabs b { font: 800 1.15em/1 var(--hand); }
+.tabs a:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+.tabs a[aria-current] { height: 100%; color: var(--paper); background: var(--ink); }
+
 /* Three columns: words, left hand, right hand. The right hand never moves;
    until the left one arrives, the words spread over its column. */
 .page {
   width: 100%;
   max-width: 1480px;
   margin: 0 auto;
-  padding: calc(var(--square) * 1.5) calc(var(--square) * 2) 0;
+  padding: calc(var(--square) * 0.85) calc(var(--square) * 2) 0;
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
@@ -71,7 +103,10 @@ body {
   grid-template-rows: auto auto minmax(0, 1fr);
   grid-template-areas: 'words words words' 'sheet sheet sheet' 'count count count';
 }
-.page[data-layout='machine'] { grid-template-areas: 'words words words' 'figure figure figure'; }
+.page[data-layout='machine'] {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: 'words words words' 'count count count' 'figure figure figure';
+}
 .page[data-layout='wire'] { grid-template-areas: 'words words figure' 'count count figure'; }
 .page[data-layout='wires'] {
   grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.5fr) minmax(0, 1fr);
@@ -81,8 +116,8 @@ body {
 .page:not([data-layout='sheet']) .sheet,
 .page:not([data-layout='machine'], [data-layout='wire'], [data-layout='wires']) .slot-figure,
 .page:not([data-layout='hands']) .slot-left,
-.page:not([data-layout='hand'], [data-layout='hands'], [data-layout='wires']) .slot-right,
-.page[data-layout='machine'] .count { display: none; }
+.page:not([data-layout='hand'], [data-layout='hands'], [data-layout='wires']) .slot-right { display: none; }
+.note:empty { margin: 0; }
 .sheet { grid-area: sheet; }
 .words { grid-area: words; }
 .count { grid-area: count; }
@@ -92,8 +127,8 @@ body {
 
 .slot {
   min-height: 0;
-  max-height: calc(100vh - var(--bar));
-  max-height: calc(100dvh - var(--bar));
+  max-height: calc(100vh - var(--bar) - var(--tabs));
+  max-height: calc(100dvh - var(--bar) - var(--tabs));
   position: sticky;
   top: 0;
 }
@@ -194,9 +229,7 @@ button.cell:focus-visible { position: relative; z-index: 1; outline-offset: 0; }
 .bar .button.ready { background: var(--marker); border-color: var(--marker); }
 .bar .button:disabled { visibility: hidden; }
 .bar :focus-visible, .bar .button:focus-visible { outline-color: var(--paper); }
-.place { min-width: 0; text-align: center; }
-.chapter { margin: 0 0 0.3rem; color: var(--paper); font-size: 0.85rem; font-weight: 600; line-height: 1.1; }
-.steps { display: flex; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.steps { display: flex; justify-content: center; min-width: 0; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .steps button {
   display: block;
   width: 24px;
@@ -294,7 +327,7 @@ button.cell:focus-visible { position: relative; z-index: 1; outline-offset: 0; }
 
 @media (orientation: portrait), (max-width: 620px) {
   .page {
-    padding: var(--square) max(18px, 4vw) 0;
+    padding: calc(var(--square) * 0.75) max(18px, 4vw) 0;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: auto auto minmax(250px, 1fr);
   }
@@ -304,8 +337,8 @@ button.cell:focus-visible { position: relative; z-index: 1; outline-offset: 0; }
   }
   .page[data-layout='hand'] { grid-template-areas: 'words words' 'count count' 'right right'; }
   .page[data-layout='machine'] {
-    grid-template-rows: auto minmax(0, 1fr);
-    grid-template-areas: 'words words' 'figure figure';
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: 'words words' 'count count' 'figure figure';
   }
   .page[data-layout='wire'] { grid-template-areas: 'words words' 'count count' 'figure figure'; }
   .page[data-layout='wires'] {
@@ -319,6 +352,23 @@ button.cell:focus-visible { position: relative; z-index: 1; outline-offset: 0; }
   .page[data-layout='wires'] .circuit { height: auto; max-height: 40vh; }
   .page[data-layout='hands'] { grid-template-areas: 'words words' 'count count' 'left right'; }
   .page .number.number { font-size: clamp(4rem, 14vw, 8rem); }
+}
+
+@media (orientation: portrait), (max-width: 620px) {
+  .tabs { padding-inline: max(18px, 4vw); }
+}
+
+@media (max-width: 760px) {
+  :root { --tabs: 42px; }
+  .tabs { gap: 6px; }
+  .tabs a:not([aria-current]) { min-width: 44px; justify-content: center; }
+  .tabs a:not([aria-current]) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 @media (max-width: 620px) {
@@ -335,9 +385,10 @@ button.cell:focus-visible { position: relative; z-index: 1; outline-offset: 0; }
 }
 
 @media (orientation: landscape) and (max-height: 520px) {
-  :root { --bar: 60px; --cell: 46px; }
+  :root { --bar: 60px; --tabs: 36px; --cell: 46px; }
   body { font-size: 1rem; }
-  .page { padding: 16px 24px 0; }
+  .tabs { padding-inline: 24px; }
+  .page { padding: 10px 24px 0; }
   h1, .page[data-layout='hands'] h1 { font-size: 1.5rem; }
   .page .number.number { font-size: 3.25rem; }
   .bar { padding-block: 0.3rem; }

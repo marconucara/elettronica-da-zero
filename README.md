@@ -33,6 +33,8 @@ Funziona anche senza internet: basta scaricare la cartella e aprire
   già nell'ordine delle cifre scritte.
 - Prima il perché, poi il come: dei fili si parla quando servono a costruire
   qualcosa, e i dubbi arrivano dopo che la macchina funziona.
+- Due navigazioni separate: le linguette in alto cambiano capitolo, la barra in
+  basso cambia pagina e non esce mai dal capitolo.
 - Il giallo evidenziatore vuol dire sempre "acceso": dito alzato, cifra 1,
   lampadina accesa. Si usa anche per il pulsante da premere.
 
@@ -40,6 +42,8 @@ Funziona anche senza internet: basta scaricare la cartella e aprire
 
 - `hand.js` disegna una mano in SVG e la mette in qualsiasi posizione.
 - `circuit.js` disegna pila, fili, interruttori e lampadine.
-- `lesson.js` contiene i testi e le pagine.
+- `chapter-1.js`, `chapter-2.js` e così via contengono i testi e le pagine di
+  ogni capitolo.
+- `lesson.js` mostra le pagine e gestisce la navigazione.
 - `style.css` contiene colori e impaginazione.
 - `fonts/` contiene Shantell Sans e Atkinson Hyperlegible Next, con licenza OFL.

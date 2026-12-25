@@ -94,6 +94,8 @@
       this.frame = null;
       this.svg = svg;
       svg.setAttribute('viewBox', `0 0 ${VIEW.width} ${VIEW.height}`);
+      // The sleeve always rests on the bottom edge of its slot.
+      svg.setAttribute('preserveAspectRatio', 'xMidYMax meet');
       svg.classList.add('hand', `hand-${side}`);
       this.build(onPress);
       this.draw();
@@ -315,11 +317,6 @@
       });
       this.draw();
       this.frame = moving ? requestAnimationFrame((t) => this.step(t)) : null;
-    }
-
-    /** Which side of its slot the hand leans on: 'xMin', 'xMid' or 'xMax'. */
-    align(side) {
-      this.svg.setAttribute('preserveAspectRatio', `${side}YMax meet`);
     }
 
     /** Numbers written above the fingers, thumb first; null hides them. */

@@ -16,6 +16,7 @@ CHAPTERS.push((app) => {
       title: 'E se contasse una macchina?',
       layout: 'machine',
       figure: drawMachine(),
+      plain: true,
       text: [
         'Questo modo di contare non è nato per le mani. È stato scoperto più di trecento anni fa, giocando con i numeri, e per tanto tempo è servito a poco.',
         "Poi è arrivata l'elettricità, e con lei un'idea: costruire una macchina che fa le somme da sola. Ma una macchina non ha dita. Ha fili.",
